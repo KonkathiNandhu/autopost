@@ -1,4 +1,5 @@
 const previousIntegrations=integrations;
+document.querySelector('.nav-badge').textContent=state.queue.length;
 integrations=function(){
   setTimeout(loadTelegramAccounts,0);
   return `<div class="page">${head('Connections','Integrations','Connect the account you want to publish from.')}<div class="panel" style="padding:24px"><h2>Telegram personal account</h2><p>Publish using your own Telegram account and its existing posting permissions.</p><div id="telegram-account-status" role="status">Checking connection…</div><div style="display:flex;gap:12px;margin-top:20px"><button class="button primary" data-action="account-add">＋ Add account</button><button class="button ghost" data-action="account-refresh">Refresh status</button></div></div><div class="panel" style="padding:24px;margin-top:20px"><h2>Other connections</h2><p>WhatsApp and Facebook: assisted publishing. No automatic account connection is configured.</p></div></div>`;

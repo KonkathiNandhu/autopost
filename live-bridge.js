@@ -17,7 +17,7 @@
       const response=await fetch('/api/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({destination:dest,post:{title:post.title,content:post.content}})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'Telegram rejected the post.');
-      task.status='Published';task.scheduled='Completed now';state.activity=state.activity||[];state.activity.unshift({text:`${post.title} published to ${dest.name}`,time:'Just now',tone:'ok'});localStorage.setItem(STORAGE,JSON.stringify(state));notify('Published to Telegram successfully.');setTimeout(()=>location.reload(),500);
+      task.status='Published';task.scheduled='Completed now';task.publishedAt=Date.now();state.activity=state.activity||[];state.activity.unshift({text:`${post.title} published to ${dest.name}`,time:'Just now',tone:'ok'});localStorage.setItem(STORAGE,JSON.stringify(state));notify('Published to Telegram successfully.');setTimeout(()=>location.reload(),500);
     }catch(error){task.status='Failed';task.scheduled='Needs attention';state.activity=state.activity||[];state.activity.unshift({text:`${post.title} failed for ${dest.name}: ${error.message}`,time:'Just now',tone:'warn'});localStorage.setItem(STORAGE,JSON.stringify(state));button.disabled=false;button.textContent='Publish now';notify(error.message)}
   },true);
 })();

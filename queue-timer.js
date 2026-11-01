@@ -8,7 +8,7 @@
   }
   function dueFor(task){
     if(task.status==='Published')return null;
-    if(!task.scheduledAt){const delay=delayFor(task);if(delay===null)return null;task.scheduledAt=Date.now()+delay;save()}
+    if(!task.scheduledAt){const delay=delayFor(task);if(delay===null)return null;const previous=state.queue.filter(item=>item!==task&&item.postId===task.postId&&item.destinationId===task.destinationId&&item.status==='Published'&&item.publishedAt).sort((a,b)=>b.publishedAt-a.publishedAt)[0];task.scheduledAt=previous?previous.publishedAt+delay:Date.now()+delay;save()}
     return task.scheduledAt;
   }
   function countdown(task){

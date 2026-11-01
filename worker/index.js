@@ -9,7 +9,16 @@ export default {async fetch(request,env){
   const url=new URL(request.url);
   if(request.method==='OPTIONS')return new Response('',{headers:{'access-control-allow-origin':'*','access-control-allow-headers':'content-type','access-control-allow-methods':'POST, OPTIONS'}});
   if(url.pathname==='/api/health')return json({ok:true,service:'telegram-publisher'});
-  if(url.pathname==='/api/accounts')return json({ready:false,message:'Personal account login needs a hosted Telegram connection service and Telegram API ID/API hash. The bot connection does not connect your personal account. Account login is not available yet.'});
+  if(url.pathname==='/api/accounts'||url.pathname==='/api/accounts/configure'){
+    if(!env.PERSONAL_TELEGRAM_URL||!env.PERSONAL_SERVICE_TOKEN)return json({ready:false,error:'Telegram connection service needs hosting before credentials can be saved.',message:'Connection service is not hosted yet. Credential entry is disabled until the server is configured.'},url.pathname.endsWith('configure')?503:200);
+    try{
+      const endpoint=new URL(url.pathname.endsWith('configure')?'/configure':'/status',env.PERSONAL_TELEGRAM_URL);
+      if(endpoint.protocol!=='https:')return json({error:'HTTPS service required.'},503);
+      if(request.method!=='GET'&&request.headers.get('origin')!==url.origin)return json({error:'Invalid request origin'},403);
+      const response=await fetch(endpoint,{method:request.method,headers:{authorization:`Bearer ${env.PERSONAL_SERVICE_TOKEN}`,'content-type':'application/json'},...(request.method==='POST'?{body:await request.text()}:{}),signal:AbortSignal.timeout(10000)});
+      const result=await response.json();return json(response.ok?result:{error:result.detail||'Connection service rejected the request.'},response.status);
+    }catch{return json({error:'Telegram connection service is unavailable.',ready:false},503);}
+  }
   if(url.pathname==='/api/publish'&&request.method==='POST'){
     try{
       const body=await request.json(), target=targetFromDestination(body.destination), post=body.post||{};

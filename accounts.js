@@ -12,8 +12,19 @@ async function loadTelegramAccounts(){
 document.addEventListener('click',async event=>{
   const action=event.target.closest('[data-action]')?.dataset.action;
   if(action==='account-refresh')return loadTelegramAccounts();
+  if(action==='account-credentials'){
+    const button=event.target.closest('button');button.disabled=true;
+    try{
+      const response=await fetch('/api/accounts/configure',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({api_id:Number(document.querySelector('#telegram-api-id').value),api_hash:document.querySelector('#telegram-api-hash').value.trim()})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'Credentials could not be saved.');
+      document.querySelector('#telegram-api-hash').value='';document.querySelector('#account-setup-message').textContent='Application credentials saved securely on the Telegram service.';
+    }catch(error){document.querySelector('#account-setup-message').textContent=error.message;}finally{button.disabled=false;}
+    return;
+  }
   if(action!=='account-add')return;
   modal(`<h2>Add Telegram account</h2><p>Checking whether secure account login is available…</p><div id="account-setup-message" role="status"></div><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button></div>`);
   const message=document.querySelector('#account-setup-message');
-  try{const response=await fetch('/api/accounts');const data=await response.json();message.textContent=data.message||'Personal account login is not configured yet.';}catch{message.textContent='The connection service is unavailable. No account details were collected.';}
+  try{const response=await fetch('/api/accounts');const data=await response.json();message.textContent=data.message||'Configure your Telegram application credentials.';
+    message.insertAdjacentHTML('beforebegin',`<label>Telegram API ID<input id="telegram-api-id" type="number" min="1" autocomplete="off" placeholder="Your API ID" ${data.ready?'':'disabled'}></label><label>Telegram API hash<input id="telegram-api-hash" type="password" autocomplete="new-password" placeholder="Your API hash" ${data.ready?'':'disabled'}></label><button class="button primary" data-action="account-credentials" ${data.ready?'':'disabled'}>Save credentials securely</button>`);
+  }catch{message.textContent='The connection service is unavailable. No account details were collected.';}
 });

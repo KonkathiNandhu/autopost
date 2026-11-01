@@ -7,7 +7,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from telethon import TelegramClient
-from telethon.errors import FloodWaitError, RPCError
+from telethon.errors import FloodWaitError, RPCError, SessionPasswordNeededError
+
+pending_login = None
 
 client = None
 config_path = Path(os.environ.get('TELEGRAM_CONFIG_PATH', './private/credentials.json'))
@@ -55,6 +57,42 @@ async def configure(body: Credentials, authorization: str = Header(default='')):
     client = TelegramClient(os.environ.get('TELEGRAM_SESSION_PATH', './private/account'), body.api_id, body.api_hash)
     await client.connect()
     return {'ok': True}
+
+class Login(BaseModel):
+    phone: str = Field(default='', max_length=30)
+    code: str = Field(default='', max_length=20)
+    password: str = Field(default='', max_length=256)
+
+@app.post('/login')
+async def login(body: Login, authorization: str = Header(default='')):
+    authorize(authorization)
+    global pending_login
+    if not client:
+        raise HTTPException(409, 'Save API credentials first.')
+    try:
+        if body.password:
+            await client.sign_in(password=body.password)
+            pending_login = None
+            return {'ok': True, 'step': 'connected'}
+        if body.code:
+            if not pending_login:
+                raise HTTPException(409, 'Request a new code first.')
+            await client.sign_in(phone=pending_login[0], code=body.code, phone_code_hash=pending_login[1])
+            pending_login = None
+            return {'ok': True, 'step': 'connected'}
+        if await client.is_user_authorized():
+            return {'ok': True, 'step': 'connected'}
+        if not body.phone.startswith('+'):
+            raise HTTPException(400, 'Use your full phone number including country code.')
+        sent = await client.send_code_request(body.phone)
+        pending_login = (body.phone, sent.phone_code_hash)
+        return {'ok': True, 'step': 'code'}
+    except SessionPasswordNeededError:
+        return {'ok': True, 'step': 'password'}
+    except FloodWaitError as error:
+        raise HTTPException(429, f'Try again in {error.seconds} seconds.')
+    except RPCError:
+        raise HTTPException(400, 'Telegram could not complete login. Check the details and retry.')
 
 class Publish(BaseModel):
     target: str = Field(min_length=1, max_length=200)

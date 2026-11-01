@@ -1,11 +1,15 @@
 (function(){
+  function delayFor(task){
+    const text=String(task.scheduled||'').toLowerCase();
+    if(text==='now')return 0;
+    const match=text.match(/(next|following)\s+(\d+)\s*hours?/);
+    if(!match)return null;
+    return Number(match[2])*3600000+(match[1]==='following'?Number(match[2])*3600000:0);
+  }
   function dueFor(task){
     if(task.status==='Published')return null;
-    const text=String(task.scheduled||'').toLowerCase();
-    if(text==='now')return Date.now();
-    const match=text.match(/(next|following)\s+(\d+)\s*hours?/);
-    if(match)return Date.now()+Number(match[2])*3600000+(match[1]==='following'?Number(match[2])*3600000:0);
-    return null;
+    if(!task.scheduledAt){const delay=delayFor(task);if(delay===null)return null;task.scheduledAt=Date.now()+delay;save()}
+    return task.scheduledAt;
   }
   function countdown(task){
     if(task.status==='Published')return 'Completed';
@@ -19,5 +23,5 @@
   pages.queue=function(){
     return `<div class="page">${head('Live operations','Publishing Queue','Review scheduled, failed, and assisted publishing tasks.')}<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Job post</th><th>Destination</th><th>Mode</th><th>Status</th><th>Next publish</th><th>Countdown</th><th></th></tr></thead><tbody>${state.queue.map(q=>{let p=state.posts.find(x=>x.id===q.postId),d=state.destinations.find(x=>x.id===q.destinationId);return `<tr><td>${esc(p?.title||'Archived post')}</td><td>${esc(d?.name||'Removed destination')}</td><td>${q.mode}</td><td>${badge(q.status)}</td><td>${esc(q.scheduled||'')}</td><td><strong class="queue-countdown" data-queue-id="${q.id}">${countdown(q)}</strong></td><td><button class="button small ghost" data-action="${q.status==='Manual action'?'queue-assist':'queue-run'}" data-id="${q.id}">${q.status==='Manual action'?'Mark published':'Publish now'}</button></td></tr>`}).join('')}</tbody></table></div></div></div>`;
   };
-  setInterval(()=>document.querySelectorAll('.queue-countdown').forEach(el=>{const task=state.queue.find(q=>String(q.id)===el.dataset.queueId);if(task)el.textContent=countdown(task)}),1000);
+  setInterval(()=>{state.queue.forEach(task=>{if(task.status!=='Published'&&!task.scheduledAt&&delayFor(task)!==null){task.scheduledAt=Date.now()+delayFor(task);save()}});document.querySelectorAll('.queue-countdown').forEach(el=>{const task=state.queue.find(q=>String(q.id)===el.dataset.queueId);if(task)el.textContent=countdown(task)})},1000);
 })();

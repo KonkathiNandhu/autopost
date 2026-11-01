@@ -42,7 +42,11 @@ class Credentials(BaseModel):
 async def status(authorization: str = Header(default='')):
     authorize(authorization)
     connected = bool(client and await client.is_user_authorized())
-    return {'ready': True, 'connected': connected, 'configured': config_path.exists(), 'message': 'Account connected.' if connected else 'Save application credentials, then complete account login on the service host.'}
+    account = None
+    if connected:
+        me = await client.get_me()
+        account = {'id': me.id, 'username': me.username, 'firstName': me.first_name, 'lastName': me.last_name, 'phone': me.phone[-4:] if me.phone else None}
+    return {'ready': True, 'connected': connected, 'configured': config_path.exists(), 'account': account, 'message': 'Account connected.' if connected else 'Save application credentials, then complete account login on the service host.'}
 
 @app.post('/configure')
 async def configure(body: Credentials, authorization: str = Header(default='')):

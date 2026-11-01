@@ -2,13 +2,13 @@ const previousIntegrations=integrations;
 document.querySelector('.nav-badge').textContent=state.queue.length;
 integrations=function(){
   setTimeout(loadTelegramAccounts,0);
-  return `<div class="page">${head('Connections','Integrations','Connect the account you want to publish from.')}<div class="panel" style="padding:24px"><h2>Telegram personal account</h2><p>Publish using your own Telegram account and its existing posting permissions.</p><div id="telegram-account-status" role="status">Checking connection…</div><div style="display:flex;gap:12px;margin-top:20px"><button class="button primary" data-action="account-add">＋ Add account</button><button class="button ghost" data-action="account-refresh">Refresh status</button></div></div><div class="panel" style="padding:24px;margin-top:20px"><h2>Other connections</h2><p>WhatsApp and Facebook: assisted publishing. No automatic account connection is configured.</p></div></div>`;
+  return `<div class="page">${head('Connections','Integrations','Connect the account you want to publish from.')}<div class="section-grid"><div class="panel integration-card"><div class="integration-logo telegram">➤</div><div><h3>Telegram personal account</h3><p>Publish from your own Telegram identity.</p><div id="telegram-account-status" role="status">Checking connection…</div></div><button class="button small ghost" data-action="account-add">＋ Add account</button></div><div class="panel integration-card"><div class="integration-logo whatsapp">◔</div><div><h3>WhatsApp</h3><p>Business account connection</p><span class="status manual">Not connected</span></div><button class="button small ghost" data-action="channel-account" data-channel="WhatsApp">＋ Add account</button></div><div class="panel integration-card"><div class="integration-logo facebook">f</div><div><h3>Facebook</h3><p>Page and group connection</p><span class="status manual">Not connected</span></div><button class="button small ghost" data-action="channel-account" data-channel="Facebook">＋ Add account</button></div></div><div class="panel" style="margin-top:20px;padding:22px"><div class="notice"><strong>Account security.</strong> API keys stay on the secure connection service. The account card shows identity details only.</div></div></div>`;
 };
 pages.integrations=integrations;
 async function loadTelegramAccounts(){
   const target=document.querySelector('#telegram-account-status');if(!target)return;
   try{const response=await fetch('/api/accounts');const data=await response.json();
-    if(data.connected){target.innerHTML='<strong>Personal account connected</strong><br><small>Your Telegram account is ready for campaign publishing.</small>';return}
+    if(data.connected){const account=data.account||{};const name=[account.firstName,account.lastName].filter(Boolean).join(' ')||'Telegram account';const username=account.username?`@${account.username}`:'No public username';target.innerHTML=`<strong>${name}</strong><br><small>${username} · ID ${account.id||'—'}${account.phone?` · phone ending ${account.phone}`:''}</small><br><span class="status active" style="display:inline-block;margin-top:8px">Connected · Ready to publish</span>`;return}
     target.textContent=data.ready?'Personal Telegram service is available. Add an account to continue.':data.message||'Account connection needs server setup.';
   }catch{target.textContent='Connection service unavailable. Please try again later.';}
 }
@@ -24,6 +24,7 @@ document.addEventListener('click',async event=>{
     }catch(error){document.querySelector('#account-setup-message').textContent=error.message;}finally{button.disabled=false;}return;
   }
   if(action==='account-refresh')return loadTelegramAccounts();
+  if(action==='channel-account'){modal(`<h2>${event.target.closest('[data-channel]').dataset.channel} account</h2><p>This connection uses the official business/page integration and is not configured yet. Telegram personal publishing is connected and ready.</p><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button></div>`);return}
   if(action==='account-credentials'){
     const button=event.target.closest('button');button.disabled=true;
     try{

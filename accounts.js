@@ -7,7 +7,10 @@ integrations=function(){
 pages.integrations=integrations;
 async function loadTelegramAccounts(){
   const target=document.querySelector('#telegram-account-status');if(!target)return;
-  try{const response=await fetch('/api/accounts');const data=await response.json();target.textContent=data.ready?'Personal Telegram service is available. Add an account to continue.':data.message||'Account connection needs server setup.';}catch{target.textContent='Connection service unavailable. Please try again later.';}
+  try{const response=await fetch('/api/accounts');const data=await response.json();
+    if(data.connected){target.innerHTML='<strong>Personal account connected</strong><br><small>Your Telegram account is ready for campaign publishing.</small>';return}
+    target.textContent=data.ready?'Personal Telegram service is available. Add an account to continue.':data.message||'Account connection needs server setup.';
+  }catch{target.textContent='Connection service unavailable. Please try again later.';}
 }
 document.addEventListener('click',async event=>{
   const action=event.target.closest('[data-action]')?.dataset.action;
@@ -33,8 +36,8 @@ document.addEventListener('click',async event=>{
   if(action!=='account-add')return;
   modal(`<h2>Add Telegram account</h2><p>Checking whether secure account login is available…</p><div id="account-setup-message" role="status"></div><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button></div>`);
   const message=document.querySelector('#account-setup-message');
-  try{const response=await fetch('/api/accounts');const data=await response.json();message.textContent=data.message||'Configure your Telegram application credentials.';
+  try{const response=await fetch('/api/accounts');const data=await response.json();message.textContent=data.connected?'This personal Telegram account is already connected.':data.message||'Configure your Telegram application credentials.';
     message.insertAdjacentHTML('beforebegin',`<label>Telegram API ID<input id="telegram-api-id" type="number" min="1" autocomplete="off" placeholder="Your API ID" ${data.ready?'':'disabled'}></label><label>Telegram API hash<input id="telegram-api-hash" type="password" autocomplete="new-password" placeholder="Your API hash" ${data.ready?'':'disabled'}></label><button class="button primary" data-action="account-credentials" ${data.ready?'':'disabled'}>Save credentials securely</button>`);
-    if(data.ready)message.insertAdjacentHTML('beforebegin','<div id="telegram-login-fields"><label>Phone number with country code<input id="telegram-phone" type="tel" placeholder="+91…" autocomplete="off"></label><button class="button primary" data-action="account-login">Send login code</button></div>');
+    if(data.ready&&!data.connected)message.insertAdjacentHTML('beforebegin','<div id="telegram-login-fields"><label>Phone number with country code<input id="telegram-phone" type="tel" placeholder="+91…" autocomplete="off"></label><button class="button primary" data-action="account-login">Send login code</button></div>');
   }catch{message.textContent='The connection service is unavailable. No account details were collected.';}
 });

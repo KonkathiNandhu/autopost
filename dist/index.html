@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f8fa" />
+  <title>JobPost Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="editor-fixes.css" />
+  <link rel="stylesheet" href="dashboard-actions.css" />
+  <link rel="stylesheet" href="campaign-start.css" />
+  <link rel="stylesheet" href="schedule-count.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>JobPost</span><span class="brand-muted">/</span><span class="brand-muted">Automation</span></div>
+      <div class="workspace-switcher"><span class="workspace-dot"></span><span>Acme Recruitment</span><span class="chevron">⌄</span></div>
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Workspace</p>
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+        <button class="nav-item" data-page="destinations"><span>◎</span>Groups &amp; Communities</button>
+        <button class="nav-item" data-page="job-posts"><span>▤</span>Job Posts</button>
+        <button class="nav-item" data-page="campaigns"><span>◌</span>Campaigns</button>
+        <button class="nav-item" data-page="queue"><span>↗</span>Publishing Queue <b class="nav-badge">7</b></button>
+        <button class="nav-item" data-page="history"><span>◷</span>Posting History</button>
+        <p class="nav-label secondary">Manage</p>
+        <button class="nav-item" data-page="integrations"><span>⌘</span>Integrations</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-card"><div class="plan-row"><span>Growth plan</span><span>68%</span></div><div class="progress"><i></i></div><small>3,400 / 5,000 monthly posts</small></div>
+        <div class="user-card"><div class="avatar">AR</div><div><strong>Arjun Rao</strong><small>Administrator</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Open menu">☰</button><div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb">Dashboard</strong></div><div class="top-actions"><button class="icon-btn" title="Search">⌕</button><button class="icon-btn notification" title="Notifications">♧<i></i></button><div class="top-avatar">AR</div></div></header>
+      <div id="page-content"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close">×</button><div class="eyebrow">Quick create</div><h2 id="modal-title">Create a campaign</h2><p class="modal-copy">Set up a new publishing schedule in a few quick steps.</p><label>Campaign name<input id="campaign-name" placeholder="e.g. Support hiring — November" /></label><label>Choose a job post<select><option>Senior IT Support Engineer</option><option>Technical Support Specialist</option></select></label><label>Publishing cadence<select><option>Every 4 hours</option><option>Every 6 hours</option><option>Once per day</option></select></label><div class="modal-actions"><button class="button ghost" id="modal-cancel">Cancel</button><button class="button primary" id="modal-create">Create campaign</button></div></div></div>
+  <script src="app.js"></script>
+</body>
+</html>

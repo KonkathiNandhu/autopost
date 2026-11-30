@@ -12,6 +12,10 @@ mkdir -p "$APP_DIR" "$DATA_DIR"
 if [ -d "$APP_DIR/.git" ]; then
   git -C "$APP_DIR" pull --ff-only origin main
 else
+  if [ -n "$(find "$APP_DIR" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]; then
+    mv "$APP_DIR" "${APP_DIR}.backup.$(date +%Y%m%d%H%M%S)"
+    mkdir -p "$APP_DIR"
+  fi
   git clone --depth 1 https://github.com/KonkathiNandhu/autopost.git "$APP_DIR"
 fi
 python3 -m venv "$APP_DIR/personal-telegram/.venv"

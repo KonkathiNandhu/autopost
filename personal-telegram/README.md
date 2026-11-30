@@ -1,6 +1,18 @@
 # Personal Telegram publisher
 
-This service publishes through your own authorized Telegram account using MTProto. It requires a persistent Python host; it does not run inside the current Cloudflare Worker.
+This service publishes through your own authorized Telegram account using MTProto. It requires a persistent Python host; it does not run inside static Hostinger hosting or a Cloudflare Worker.
+
+## Recommended deployment
+
+Run the included Docker image on an always-on Ubuntu VM (Oracle Cloud Always Free is suitable). Keep `./private` on a persistent disk; it contains the Telegram session and must never be committed.
+
+```bash
+cp .env.example .env
+# set PERSONAL_SERVICE_TOKEN to a random value of at least 32 characters
+docker compose -f docker-compose.example.yml up -d --build
+```
+
+Put the service behind HTTPS (for example, Caddy or an HTTPS reverse proxy), then set the dashboard's `PERSONAL_TELEGRAM_URL` and `PERSONAL_SERVICE_TOKEN` to the same service URL/token.
 
 1. Obtain TELEGRAM_API_ID and TELEGRAM_API_HASH from https://my.telegram.org/apps.
 2. Install requirements.txt in a virtual environment.

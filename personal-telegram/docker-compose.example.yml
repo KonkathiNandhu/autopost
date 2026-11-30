@@ -1,0 +1,10 @@
+services:
+  telegram:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8788"
+    env_file:
+      - .env
+    volumes:
+      - ./private:/data

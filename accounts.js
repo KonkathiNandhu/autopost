@@ -1,4 +1,5 @@
 const previousIntegrations=integrations;
+const API_BASE=location.hostname==='autopost.uprisehq.co'?'https://jobpost-automation.nandu-k.chatgpt.site':'';
 document.querySelector('.nav-badge').textContent=state.queue.length;
 integrations=function(){
   setTimeout(loadTelegramAccounts,0);
@@ -18,7 +19,7 @@ document.addEventListener('click',async event=>{
     const button=event.target.closest('button');button.disabled=true;
     try{
       const body={};for(const field of ['phone','code','password']){const input=document.querySelector('#telegram-'+field);if(input)body[field]=input.value;}
-      const response=await fetch('/api/accounts/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Login failed.');
+      const response=await fetch(`${API_BASE}/api/accounts/login`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Login failed.');
       const form=document.querySelector('#telegram-login-fields');
       form.innerHTML=result.step==='connected'?'<p>Account connected. You can now publish from your personal account.</p>':`<label>${result.step==='code'?'Telegram login code':'Two-step verification password'}<input id="telegram-${result.step}" type="${result.step==='password'?'password':'text'}" autocomplete="off"></label><button class="button primary" data-action="account-login">Continue</button>`;
     }catch(error){document.querySelector('#account-setup-message').textContent=error.message;}finally{button.disabled=false;}return;
@@ -29,7 +30,7 @@ document.addEventListener('click',async event=>{
   if(action==='account-credentials'){
     const button=event.target.closest('button');button.disabled=true;
     try{
-      const response=await fetch('/api/accounts/configure',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({api_id:Number(document.querySelector('#telegram-api-id').value),api_hash:document.querySelector('#telegram-api-hash').value.trim()})});
+      const response=await fetch(`${API_BASE}/api/accounts/configure`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({api_id:Number(document.querySelector('#telegram-api-id').value),api_hash:document.querySelector('#telegram-api-hash').value.trim()})});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Credentials could not be saved.');
       document.querySelector('#telegram-api-hash').value='';document.querySelector('#account-setup-message').textContent='Application credentials saved securely on the Telegram service.';
     }catch(error){document.querySelector('#account-setup-message').textContent=error.message;}finally{button.disabled=false;}
@@ -38,7 +39,7 @@ document.addEventListener('click',async event=>{
   if(action!=='account-add')return;
   modal(`<h2>Add Telegram account</h2><p>Checking whether secure account login is available…</p><div id="account-setup-message" role="status"></div><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button></div>`);
   const message=document.querySelector('#account-setup-message');
-  try{const response=await fetch('/api/accounts');const data=await response.json();message.textContent=data.connected?'This personal Telegram account is already connected.':data.message||'Configure your Telegram application credentials.';
+  try{const response=await fetch(`${API_BASE}/api/accounts`);const data=await response.json();message.textContent=data.connected?'This personal Telegram account is already connected.':data.message||'Configure your Telegram application credentials.';
     message.insertAdjacentHTML('beforebegin',`<label>Telegram API ID<input id="telegram-api-id" type="number" min="1" autocomplete="off" placeholder="Your API ID" ${data.ready?'':'disabled'}></label><label>Telegram API hash<input id="telegram-api-hash" type="password" autocomplete="new-password" placeholder="Your API hash" ${data.ready?'':'disabled'}></label><button class="button primary" data-action="account-credentials" ${data.ready?'':'disabled'}>Save credentials securely</button>`);
     if(data.ready&&!data.connected)message.insertAdjacentHTML('beforebegin','<div id="telegram-login-fields"><label>Phone number with country code<input id="telegram-phone" type="tel" placeholder="+91…" autocomplete="off"></label><button class="button primary" data-action="account-login">Send login code</button></div>');
   }catch{message.textContent='The connection service is unavailable. No account details were collected.';}

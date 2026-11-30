@@ -9,8 +9,8 @@ async function loadTelegramAccounts(){
   const target=document.querySelector('#telegram-account-status');if(!target)return;
   try{const response=await fetch('/api/accounts');const data=await response.json();
     if(data.connected){const account=data.account||{};const name=[account.firstName,account.lastName].filter(Boolean).join(' ')||'Telegram account';const username=account.username?`@${account.username}`:'No public username';target.innerHTML=`<strong>${name}</strong><br><small>${username} · ID ${account.id||'—'}${account.phone?` · phone ending ${account.phone}`:''}</small><br><span class="status active" style="display:inline-block;margin-top:8px">Connected · Ready to publish</span>`;return}
-    target.textContent=data.ready?'Personal Telegram service is available. Add an account to continue.':data.message||'Account connection needs server setup.';
-  }catch{target.textContent='Connection service unavailable. Please try again later.';}
+    target.innerHTML=`<strong class="connection-offline">Connection service unavailable</strong><br><small>${esc(data.message||'The hosted personal Telegram service is offline.')}</small><div class="connection-actions"><button class="button small ghost" data-action="account-refresh">Retry connection</button><button class="button small ghost" data-action="account-settings">Connection settings</button></div>`;
+  }catch{target.innerHTML='<strong class="connection-offline">Connection service unavailable</strong><br><small>The hosted Telegram service could not be reached. Your API keys were not collected.</small><div class="connection-actions"><button class="button small ghost" data-action="account-refresh">Retry connection</button><button class="button small ghost" data-action="account-settings">Connection settings</button></div>';}
 }
 document.addEventListener('click',async event=>{
   const action=event.target.closest('[data-action]')?.dataset.action;
@@ -24,6 +24,7 @@ document.addEventListener('click',async event=>{
     }catch(error){document.querySelector('#account-setup-message').textContent=error.message;}finally{button.disabled=false;}return;
   }
   if(action==='account-refresh')return loadTelegramAccounts();
+  if(action==='account-settings'){modal('<div class="eyebrow">Telegram personal account</div><h2>Connection settings</h2><p class="modal-copy">API ID and API hash are saved only on the private Telegram service. They are never shown in this dashboard.</p><div class="notice">If the service is unavailable, the keys cannot be changed from the browser yet. Start or redeploy the personal Telegram service, then return here and use Add account.</div><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button><button class="button primary" data-action="account-add">Manage API keys</button></div>');return}
   if(action==='channel-account'){modal(`<h2>${event.target.closest('[data-channel]').dataset.channel} account</h2><p>This connection uses the official business/page integration and is not configured yet. Telegram personal publishing is connected and ready.</p><div class="modal-actions"><button class="button ghost" data-action="modal-close">Close</button></div>`);return}
   if(action==='account-credentials'){
     const button=event.target.closest('button');button.disabled=true;

@@ -8,6 +8,14 @@ function targetFromDestination(destination){
 export default {async fetch(request,env){
   const url=new URL(request.url);
   if(request.method==='OPTIONS')return new Response('',{headers:{'access-control-allow-origin':'*','access-control-allow-headers':'content-type','access-control-allow-methods':'POST, OPTIONS'}});
+  if(url.pathname==='/api/meta/whatsapp/webhook'){
+    if(request.method==='GET'){
+      const mode=url.searchParams.get('hub.mode'),token=url.searchParams.get('hub.verify_token'),challenge=url.searchParams.get('hub.challenge');
+      if(mode==='subscribe'&&token&&env.WHATSAPP_WEBHOOK_VERIFY_TOKEN&&token===env.WHATSAPP_WEBHOOK_VERIFY_TOKEN)return new Response(challenge||'',{status:200,headers:{'content-type':'text/plain'}});
+      return json({error:'Webhook verification failed.'},403);
+    }
+    if(request.method==='POST')return new Response('EVENT_RECEIVED',{status:200});
+  }
   if(url.pathname==='/api/health')return json({ok:true,service:'telegram-publisher'});
   if(['/api/accounts','/api/accounts/configure','/api/accounts/login'].includes(url.pathname)){
     if(!env.PERSONAL_TELEGRAM_URL||!env.PERSONAL_SERVICE_TOKEN)return json({ready:false,error:'Telegram connection service needs hosting before credentials can be saved.',message:'Connection service is not hosted yet. Credential entry is disabled until the server is configured.'},url.pathname.endsWith('configure')?503:200);
